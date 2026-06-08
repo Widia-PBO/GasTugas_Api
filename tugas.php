@@ -101,5 +101,25 @@ elseif ($aksi === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->close();
 }
 
+// 4. DELETE: HAPUS TUGAS
+elseif ($aksi === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id_tugas = $input['id_tugas'] ?? '';
+
+    if (empty($id_tugas)) {
+        echo json_encode(["status" => false, "message" => "id_tugas wajib diisi"]);
+        exit;
+    }
+
+    $stmt = $koneksi->prepare("DELETE FROM tugas WHERE id_tugas=?");
+    $stmt->bind_param("i", $id_tugas);
+
+    if ($stmt->execute()) {
+        echo json_encode(["status" => true, "message" => "Tugas berhasil dihapus"]);
+    } else {
+        echo json_encode(["status" => false, "message" => "Hapus Gagal: " . $stmt->error]);
+    }
+    $stmt->close();
+}
+
 $koneksi->close();
 ?>
